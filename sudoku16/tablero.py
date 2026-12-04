@@ -188,10 +188,40 @@ class Tablero:
     # ------------------------------------------------------------------
     @classmethod
     def desde_texto(cls, texto):
-        """Lee un tablero. Ignora espacios, saltos de línea y '|', '-', '+'."""
-        limpio = [ch for ch in texto.upper() if ch not in " \t\n\r|-+"]
+        """Lee un tablero en cualquiera de las dos notaciones.
+
+        Acepta la compacta con letras ('9F.C8…') y la numérica con los
+        valores del 1 al 16 separados por espacios o comas ('9 15 . 12 8 …').
+        Cuál es se detecta sola: si el texto se parte en exactamente 256
+        piezas que son números del 0 al 16 o un punto, se lee como numérica;
+        si no, se lee símbolo por símbolo. En ambos casos se ignoran los
+        bordes '|', '-' y '+'.
+        """
+        sin_bordes = texto.upper().replace("|", " ").replace("+", " ")
+
+        # --- intento 1: notación numérica ---
+        piezas = sin_bordes.replace(",", " ").replace("-", " ").split()
+        if len(piezas) == N * N:
+            celdas = []
+            for p in piezas:
+                if p in (".", "_", "0", "00"):
+                    celdas.append(0)
+                elif p.isdigit() and 1 <= int(p) <= N:
+                    celdas.append(int(p))
+                else:
+                    celdas = None
+                    break
+            if celdas is not None:
+                return cls(celdas)
+
+        # --- intento 2: notación compacta con letras ---
+        limpio = [ch for ch in sin_bordes if ch not in " \t\n\r-"]
         if len(limpio) != N * N:
-            raise ValueError(f"se esperaban {N * N} símbolos, llegaron {len(limpio)}")
+            raise ValueError(
+                f"se esperaban {N * N} símbolos y llegaron {len(limpio)}; "
+                f"usa la notación compacta ('.' y 1-9, A-G) o los números "
+                f"del 1 al 16 separados por espacios"
+            )
         celdas = []
         for ch in limpio:
             if ch in ".0_":
@@ -202,22 +232,40 @@ class Tablero:
                 raise ValueError(f"símbolo no reconocido: {ch!r}")
         return cls(celdas)
 
-    def a_texto(self, bonito=False):
-        """Serializa el tablero. Con bonito=True dibuja las cajas."""
-        def simbolo(v):
-            return "." if v == 0 else ALFABETO[v - 1]
+    def a_texto(self, bonito=False, numeros=False):
+        """Serializa el tablero.
 
+        bonito=True dibuja los bordes de las cajas.
+
+        numeros=True escribe los valores como números del 1 al 16 en vez de
+        la notación compacta con letras. Es solo presentación: internamente
+        los valores siempre son enteros, y la notación compacta existe para
+        que un tablero quepa en 16 líneas sin separadores ni ambigüedad.
+        """
+        if numeros:
+            ancho = 2
+            simbolo = lambda v: " ." if v == 0 else f"{v:2d}"
+        else:
+            ancho = 1
+            simbolo = lambda v: "." if v == 0 else ALFABETO[v - 1]
+
+        # Sin bordes: compacto con letras, separado por espacios con números
+        # (dos dígitos pegados serían ambiguos).
         if not bonito:
+            union = " " if numeros else ""
             return "\n".join(
-                "".join(simbolo(self.valor(r, c)) for c in range(N)) for r in range(N)
+                union.join(simbolo(self.valor(r, c)) for c in range(N))
+                for r in range(N)
             )
 
-        sep = "+" + "+".join(["-" * (2 * B + 1)] * B) + "+"
+        ancho_caja = B * ancho + (B - 1)          # B celdas y B-1 espacios
+        sep = "+" + "+".join(["-" * (ancho_caja + 2)] * B) + "+"
         lineas = [sep]
         for r in range(N):
-            partes = []
-            for bc in range(0, N, B):
-                partes.append(" ".join(simbolo(self.valor(r, c)) for c in range(bc, bc + B)))
+            partes = [
+                " ".join(simbolo(self.valor(r, c)) for c in range(bc, bc + B))
+                for bc in range(0, N, B)
+            ]
             lineas.append("| " + " | ".join(partes) + " |")
             if r % B == B - 1:
                 lineas.append(sep)

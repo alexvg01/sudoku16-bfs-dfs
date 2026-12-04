@@ -75,6 +75,40 @@ class PruebasTablero(unittest.TestCase):
     def test_alfabeto_completo(self):
         self.assertEqual(len(set(ALFABETO)), N)
 
+    def test_notacion_numerica_ida_y_vuelta(self):
+        """Las dos notaciones deben describir el mismo tablero.
+
+        Un 16x16 necesita 16 símbolos distintos. La compacta usa 1-9 y A-G
+        para que cada celda ocupe un carácter; la numérica escribe 1 a 16.
+        Es solo presentación, y la lectura acepta ambas.
+        """
+        sol = generar_solucion(semilla=31)
+        pz, _ = generar_puzzle(sol, 45, semilla=31, unico=False)
+        for bonito in (False, True):
+            for numeros in (False, True):
+                with self.subTest(bonito=bonito, numeros=numeros):
+                    txt = pz.a_texto(bonito=bonito, numeros=numeros)
+                    self.assertEqual(Tablero.desde_texto(txt).celdas, pz.celdas)
+
+    def test_las_dos_notaciones_coinciden(self):
+        sol = generar_solucion(semilla=32)
+        a = Tablero.desde_texto(sol.a_texto())
+        b = Tablero.desde_texto(sol.a_texto(numeros=True))
+        self.assertEqual(a.celdas, b.celdas)
+
+    def test_notacion_numerica_acepta_comas(self):
+        sol = generar_solucion(semilla=33)
+        con_comas = sol.a_texto(numeros=True).replace(" ", ",").replace("\n", ",")
+        self.assertEqual(Tablero.desde_texto(con_comas).celdas, sol.celdas)
+
+    def test_valor_16_sobrevive_la_ida_y_vuelta(self):
+        """El 16 es el caso delicado: dos dígitos, y 'G' en la compacta."""
+        sol = generar_solucion(semilla=34)
+        self.assertIn(16, sol.celdas)
+        self.assertIn("G", sol.a_texto())
+        self.assertIn("16", sol.a_texto(numeros=True))
+        self.assertEqual(Tablero.desde_texto(sol.a_texto(numeros=True)).celdas, sol.celdas)
+
     def test_texto_mal_formado(self):
         with self.assertRaises(ValueError):
             Tablero.desde_texto("123")

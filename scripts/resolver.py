@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--max-segundos", type=float, default=120.0)
     ap.add_argument("--guardar", metavar="ARCHIVO", help="escribe la solución en un archivo")
     ap.add_argument("--callado", action="store_true", help="solo imprime la solución")
+    ap.add_argument("--numeros", action="store_true",
+                    help="muestra los valores como números del 1 al 16 en vez de 1-9 y A-G")
     args = ap.parse_args()
 
     if args.nuevo is not None:
@@ -74,7 +76,7 @@ def main():
     if not args.callado:
         print(f"\nTablero inicial — {tablero.num_vacias()} celdas vacías de 256 · "
               f"{dificultad_estimada(tablero):.2f} candidatos promedio")
-        print(tablero)
+        print(tablero.a_texto(bonito=True, numeros=args.numeros))
         print(f"\nAlgoritmo: {args.algoritmo}")
 
     extra = {"max_nodos": args.max_nodos, "max_segundos": args.max_segundos,
@@ -92,10 +94,10 @@ def main():
         return 1
 
     if args.callado:
-        print(solucion.a_texto())
+        print(solucion.a_texto(numeros=args.numeros))
     else:
         print("\nSolución")
-        print(solucion)
+        print(solucion.a_texto(bonito=True, numeros=args.numeros))
         print(f"\n  válida          : {solucion.es_solucion_valida()}")
         if solucion_real is not None:
             print(f"  es la original  : {solucion.celdas == solucion_real.celdas}")
@@ -107,7 +109,7 @@ def main():
 
     if args.guardar:
         with open(args.guardar, "w", encoding="utf-8") as f:
-            f.write(solucion.a_texto() + "\n")
+            f.write(solucion.a_texto(numeros=args.numeros) + "\n")
         if not args.callado:
             print(f"\nGuardada en {args.guardar}")
     return 0

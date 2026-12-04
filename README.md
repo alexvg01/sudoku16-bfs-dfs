@@ -42,8 +42,32 @@ python3 scripts/exportar_arbol.py puzzles/00-demo-arbol.txt --algoritmo dfs-mrv
 python3 tests/test_sudoku16.py                           # pruebas
 ```
 
-Formato de los tableros: 256 símbolos, `.` para celda vacía, `1`–`9` y `A`–`G`
-para los valores 1 a 16. Se ignoran espacios, saltos de línea y las líneas que
+### Notación del tablero
+
+Un 16×16 necesita dieciséis símbolos distintos por fila, columna y caja, y los
+dígitos del 1 al 9 solo alcanzan para nueve. Se usan dos notaciones:
+
+| | Ejemplo | Para qué |
+|---|---|---|
+| **Compacta** (por omisión) | `9F.C8…` | `.` vacía, `1`–`9` y `A`–`G` para 1 a 16. Cada celda ocupa un carácter, así que un tablero cabe en 16 líneas sin separadores. |
+| **Numérica** | `9 15 . 12 8 …` | Los valores del 1 al 16 separados por espacios o comas. |
+
+La notación es **solo presentación**: internamente los valores siempre son los
+enteros del 1 al 16. La lectura acepta las dos indistintamente, y se puede
+cambiar la salida con `--numeros`:
+
+```bash
+python3 scripts/resolver.py puzzles/04-dificil.txt --numeros
+```
+
+En la página web el menú «Notación» hace lo mismo, y se puede cambiar a media
+corrida sin reiniciarla.
+
+No se eligió la convención hexadecimal (`0`–`F`) porque el `0` se confundiría
+con la celda vacía. En rejillas mayores la convención con letras deja de ser
+opcional: en un 25×25 se usa de la `A` a la `Y`.
+
+Se ignoran espacios, saltos de línea, los bordes `|`, `-`, `+` y las líneas que
 empiezan con `#`.
 
 ---
@@ -216,7 +240,7 @@ sudoku16/           núcleo
 scripts/            línea de comandos
 puzzles/            banco de instancias con sus soluciones
 resultados/         salidas de las corridas y árboles exportados
-tests/              28 pruebas, sin dependencias externas
+tests/              32 pruebas, sin dependencias externas
 docs/               página web (GitHub Pages)
 ```
 
