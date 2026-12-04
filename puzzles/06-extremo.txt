@@ -1,0 +1,23 @@
+# 06-extremo
+# celdas vacías: 175 de 256
+# candidatos promedio por celda vacía: 6.64
+# soluciones: no determinado
+# unicidad exigida al generar: no
+# semilla: 106
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+....5....7....4.
+7..C.3.A.2......
+.B.G7..E.....D2.
+5...C.1..8...BA.
+G.B.3.21FE.....9
+8.F.6....B...5.A
+............D.6F
+.7A3...9.5.1.CEB
+......9......A7.
+9......3...A....
+.....5.D........
+D..F..E..1..8395
+......G...5F.213
+E.7.........B9..
+42.......9.....8
+.61.92......7...

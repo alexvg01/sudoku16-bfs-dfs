@@ -1,0 +1,23 @@
+# 05-muy-dificil
+# celdas vacías: 147 de 256
+# candidatos promedio por celda vacía: 4.44
+# soluciones: 1
+# unicidad exigida al generar: sí
+# semilla: 105
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+E..7F...4..5..16
+.....C5..7.G3F.9
+.....8...C9D..E7
+C...2..4..8.D...
+F..57....ED..13.
+.G.C.1.A.9.7.4..
+3.2.B6...A.F8.7.
+...A.3.....C2B.E
+.3.D..E.6...BA..
+GE5..A.3....972F
+AF......7...E5.G
+..7245...F..6...
+4.F38.9.5G6B.C..
+28.63...C4.9...B
+...G............
+.5C1A.4.2D..F.G8

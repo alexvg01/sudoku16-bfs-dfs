@@ -1,0 +1,22 @@
+digraph arbol {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, penwidth=0.8];
+  edge [color="#888780", penwidth=0.8, arrowsize=0.6];
+  label="00-demo-arbol · BFS, primera celda vacía · resuelto · se muestran 8 de 2795 nodos registrados · corte en profundidad 3";
+  labelloc="b"; fontsize=11; fontcolor="#5F5E5A";
+  n0 [label="1\ninicio", fillcolor="#E6F1FB", color="#185FA5", shape=ellipse];
+  n1 [label="2\n(0,0)=G", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n2 [label="3\n(0,2)=1", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n3 [label="4\n(0,2)=5", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n4 [label="5\n(0,2)=D", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n5 [label="6\n(0,5)=2", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n6 [label="7\n(0,5)=2", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n7 [label="8\n(0,5)=2", fillcolor="#E6F1FB", color="#185FA5", shape=box];
+  n0 -> n1;
+  n1 -> n2;
+  n1 -> n3;
+  n1 -> n4;
+  n2 -> n5;
+  n3 -> n6;
+  n4 -> n7;
+}

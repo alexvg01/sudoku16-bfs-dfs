@@ -1,0 +1,65 @@
+[
+  {
+    "nombre": "00-demo-arbol",
+    "vacias": 110,
+    "pedidas": 110,
+    "unicidad_exigida": true,
+    "dificultad": 2.4727272727272727,
+    "soluciones": "1",
+    "semilla": 100
+  },
+  {
+    "nombre": "01-muy-facil",
+    "vacias": 60,
+    "pedidas": 60,
+    "unicidad_exigida": true,
+    "dificultad": 1.5833333333333333,
+    "soluciones": "1",
+    "semilla": 101
+  },
+  {
+    "nombre": "02-facil",
+    "vacias": 90,
+    "pedidas": 90,
+    "unicidad_exigida": true,
+    "dificultad": 2.3333333333333335,
+    "soluciones": "1",
+    "semilla": 102
+  },
+  {
+    "nombre": "03-medio",
+    "vacias": 120,
+    "pedidas": 120,
+    "unicidad_exigida": true,
+    "dificultad": 3.1,
+    "soluciones": "1",
+    "semilla": 103
+  },
+  {
+    "nombre": "04-dificil",
+    "vacias": 140,
+    "pedidas": 140,
+    "unicidad_exigida": true,
+    "dificultad": 4.014285714285714,
+    "soluciones": "1",
+    "semilla": 104
+  },
+  {
+    "nombre": "05-muy-dificil",
+    "vacias": 147,
+    "pedidas": 150,
+    "unicidad_exigida": true,
+    "dificultad": 4.442176870748299,
+    "soluciones": "1",
+    "semilla": 105
+  },
+  {
+    "nombre": "06-extremo",
+    "vacias": 175,
+    "pedidas": 175,
+    "unicidad_exigida": false,
+    "dificultad": 6.64,
+    "soluciones": "no determinado",
+    "semilla": 106
+  }
+]

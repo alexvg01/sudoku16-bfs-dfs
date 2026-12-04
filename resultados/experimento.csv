@@ -1,0 +1,36 @@
+instancia,celdas_vacias,dificultad,algoritmo,estado,motivo_corte,nodos_generados,nodos_expandidos,pico_frontera,memoria_minima_bytes,profundidad_max,segundos,solucion_valida
+00-demo-arbol,110,2.473,BFS,resuelto,,2795,2794,222,463536,110,0.1828,True
+00-demo-arbol,110,2.473,BFS + MRV,resuelto,,111,110,1,2088,110,0.007,True
+00-demo-arbol,110,2.473,DFS,resuelto,,2299,2299,110,880,110,0.0048,True
+00-demo-arbol,110,2.473,DFS + MRV,resuelto,,111,111,110,880,110,0.0007,True
+00-demo-arbol,110,2.473,DFS + MRV + propag.,resuelto,,111,1,110,880,110,0.0003,True
+01-muy-facil,60,1.583,BFS,resuelto,,77,76,4,8352,60,0.0049,True
+01-muy-facil,60,1.583,BFS + MRV,resuelto,,61,60,1,2088,60,0.0039,True
+01-muy-facil,60,1.583,DFS,resuelto,,67,67,60,480,60,0.0002,True
+01-muy-facil,60,1.583,DFS + MRV,resuelto,,61,61,60,480,60,0.0002,True
+01-muy-facil,60,1.583,DFS + MRV + propag.,resuelto,,61,1,60,480,60,0.0002,True
+02-facil,90,2.333,BFS,resuelto,,3797,3796,756,1578528,90,0.2284,True
+02-facil,90,2.333,BFS + MRV,resuelto,,91,90,1,2088,90,0.0065,True
+02-facil,90,2.333,DFS,resuelto,,2090,2090,90,720,90,0.0049,True
+02-facil,90,2.333,DFS + MRV,resuelto,,91,91,90,720,90,0.0005,True
+02-facil,90,2.333,DFS + MRV + propag.,resuelto,,91,1,90,720,90,0.0003,True
+03-medio,120,3.1,BFS,cortado,"más de 400,000 nodos",400002,248691,151311,315937368,43,15.9226,
+03-medio,120,3.1,BFS + MRV,resuelto,,130,129,2,4176,120,0.0096,True
+03-medio,120,3.1,DFS,resuelto,,11105,11105,120,960,120,0.0256,True
+03-medio,120,3.1,DFS + MRV,resuelto,,130,130,120,960,120,0.0013,True
+03-medio,120,3.1,DFS + MRV + propag.,resuelto,,128,3,120,960,120,0.0006,True
+04-dificil,140,4.014,BFS,cortado,"más de 400,000 nodos",400001,216966,183035,382177080,38,13.0231,
+04-dificil,140,4.014,BFS + MRV,resuelto,,2145,2144,65,135720,140,0.2057,True
+04-dificil,140,4.014,DFS,cortado,"más de 400,000 nodos",400001,400000,64,512,64,0.9863,
+04-dificil,140,4.014,DFS + MRV,resuelto,,1360,1360,140,1120,140,0.0144,True
+04-dificil,140,4.014,DFS + MRV + propag.,resuelto,,1194,154,140,1120,140,0.02,True
+05-muy-dificil,147,4.442,BFS,cortado,"más de 400,000 nodos",400001,276497,123504,257876352,16,13.8928,
+05-muy-dificil,147,4.442,BFS + MRV,resuelto,,77634,77633,2850,5950800,147,4.8395,True
+05-muy-dificil,147,4.442,DFS,cortado,"más de 400,000 nodos",400001,400000,56,448,56,0.889,
+05-muy-dificil,147,4.442,DFS + MRV,resuelto,,27656,27656,147,1176,147,0.2645,True
+05-muy-dificil,147,4.442,DFS + MRV + propag.,resuelto,,25017,4595,147,1176,147,0.5,True
+06-extremo,175,6.64,BFS,cortado,"frontera mayor a 250,000",327413,77412,250001,522002088,7,3.8076,
+06-extremo,175,6.64,BFS + MRV,cortado,"más de 400,000 nodos",400002,235469,164533,343544904,25,18.4521,
+06-extremo,175,6.64,DFS,cortado,"más de 400,000 nodos",400001,400000,130,1040,130,1.0096,
+06-extremo,175,6.64,DFS + MRV,cortado,"más de 400,000 nodos",400001,400000,93,744,93,6.9544,
+06-extremo,175,6.64,DFS + MRV + propag.,cortado,"más de 400,000 nodos",400002,109888,92,736,92,11.1865,

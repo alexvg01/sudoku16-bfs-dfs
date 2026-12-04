@@ -1,0 +1,23 @@
+# 00-demo-arbol
+# celdas vacías: 110 de 256
+# candidatos promedio por celda vacía: 2.47
+# soluciones: 1
+# unicidad exigida al generar: sí
+# semilla: 100
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+.A.8C.B..E.F7436
+.C..5....892ABGE
+9...7G8..4A.D21.
+42..13.E67G.C8.F
+64.7..1...E.25.B
+1..G.D25A6.3E.C.
+C..DF86BG.....4A
+.B2.E97..CD4.6F.
+.9.B..3A2.F..15.
+5.8..4GC..3E..29
+E6C2.19.B.4...7.
+D...2..7.1684.B.
+.7GE8AD..BC.F.63
+38F4.5C..A1.B...
+...C.B.4F92G.D87
+B..9G......6.C.4

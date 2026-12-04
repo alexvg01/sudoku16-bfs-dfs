@@ -1,0 +1,23 @@
+# 01-muy-facil
+# celdas vacías: 60 de 256
+# candidatos promedio por celda vacía: 1.58
+# soluciones: 1
+# unicidad exigida al generar: sí
+# semilla: 101
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+.67C.BG.9...5.AF
+28FE97CD456AB.G3
+..A4F.53827GE96C
+.35G6E4AFCB.287.
+5A814.DCE6G2379B
+.G.318BE5A.4F2C.
+BC.D.6A7...3458.
+6F42.395CB8.A..1
+8.D...1G394.6C.7
+A7.93D8.BG25..4E
+4.26C5F9D7E8.B3A
+GE.FB.7461.C9.5.
+C9.8546BG3FD7.E2
+F.B.AG28.EC6D.19
+.2G7D93.A85BC6F4
+3.6.7C.F24.9.GB.

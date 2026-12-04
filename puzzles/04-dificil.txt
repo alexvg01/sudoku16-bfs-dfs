@@ -1,0 +1,23 @@
+# 04-dificil
+# celdas vacías: 140 de 256
+# candidatos promedio por celda vacía: 4.01
+# soluciones: 1
+# unicidad exigida al generar: sí
+# semilla: 104
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+.58.E.C3246....7
+..EF.D.6587...4B
+36...5B7.CEA.92.
+G.DA..2.3.B...E.
+712.........4..9
+..A.9..F.5....7.
+6...3...1.8..2C.
+.B3...147.9.A...
+....GCD.6E2.9..A
+5D..2.3..B....84
+AG...B41..5.....
+.....A9.D7.4GF..
+2...DG7.93.814B.
+.3.B.9F..6..E.D8
+...D.3...1...C9.
+.FC8....BG..6..3

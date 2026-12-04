@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku 16×16 con BFS y DFS</title>
+<meta name="description" content="Visualizador de los algoritmos de búsqueda BFS y DFS resolviendo Sudokus de 16×16. Tarea 8, Sistemas Inteligentes, FES Acatlán, UNAM.">
+<style>
+  :root{
+    --navy:#1B3A6B; --gold:#9C7A3C; --tinta:#1a1a18; --suave:#5F5E5A;
+    --borde:#d8d5cc; --fondo:#faf9f6; --tarjeta:#fff;
+    --pista:#1a1a18; --puesta:#185FA5; --activa:#FAC775; --error:#E24B4A;
+    --ok:#3B6D11;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);
+       font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:var(--navy);color:#fff;padding:22px 20px 18px}
+  header .envoltura{max-width:1060px;margin:0 auto}
+  header h1{margin:0;font-size:1.45rem;font-weight:600;letter-spacing:-.01em}
+  header p{margin:6px 0 0;opacity:.85;font-size:.9rem}
+  header .linea{height:3px;background:var(--gold);margin-top:14px;border-radius:2px}
+  main{max-width:1060px;margin:0 auto;padding:22px 20px 60px}
+  .tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;
+           padding:18px;margin-bottom:20px}
+  h2{font-size:1.05rem;margin:0 0 12px;color:var(--navy);font-weight:600}
+  .controles{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .campo{display:flex;flex-direction:column;gap:4px}
+  .campo label{font-size:.76rem;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+  select,button,input[type=number]{font:inherit;font-size:.9rem;padding:7px 11px;
+    border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--tinta)}
+  select:focus,button:focus{outline:2px solid var(--navy);outline-offset:1px}
+  button{cursor:pointer;transition:background .15s,border-color .15s}
+  button:hover:not(:disabled){border-color:var(--navy)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primario{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500}
+  button.primario:hover:not(:disabled){background:#152e55}
+  .fila-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .disposicion{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+  @media(max-width:880px){.disposicion{grid-template-columns:1fr}}
+
+  .rejilla{display:grid;grid-template-columns:repeat(16,1fr);gap:0;
+    border:2px solid var(--navy);border-radius:4px;overflow:hidden;
+    width:100%;aspect-ratio:1;background:var(--navy)}
+  .celda{display:flex;align-items:center;justify-content:center;background:#fff;
+    font-size:clamp(7px,1.55vw,14px);font-variant-numeric:tabular-nums;
+    border-right:1px solid #e9e7e0;border-bottom:1px solid #e9e7e0;
+    color:var(--puesta);transition:background .12s}
+  .celda.pista{color:var(--pista);font-weight:600;background:#f4f2ec}
+  .celda.bd-der{border-right:2px solid var(--navy)}
+  .celda.bd-abajo{border-bottom:2px solid var(--navy)}
+  .celda.activa{background:var(--activa);color:#412402;font-weight:600}
+  .celda.forzada{background:#EAF3DE}
+  .celda.quitada{background:#FCEBEB}
+
+  .panel{display:flex;flex-direction:column;gap:10px}
+  .metrica{display:flex;justify-content:space-between;align-items:baseline;
+    padding:8px 11px;background:#f4f2ec;border-radius:8px;font-size:.86rem}
+  .metrica span:first-child{color:var(--suave)}
+  .metrica span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+  .estado{padding:10px 12px;border-radius:8px;font-size:.86rem;line-height:1.45}
+  .estado.neutro{background:#f4f2ec;color:var(--suave)}
+  .estado.exito{background:#EAF3DE;color:#27500A}
+  .estado.corte{background:#FCEBEB;color:#791F1F}
+  .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--suave);margin-top:12px}
+  .leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;
+    margin-right:5px;vertical-align:-1px;border:1px solid var(--borde)}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--borde)}
+  th{background:var(--navy);color:#fff;font-weight:600;font-size:.76rem;
+     text-transform:uppercase;letter-spacing:.03em}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:nth-child(even){background:#faf9f6}
+  .envoltura-tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .nota{font-size:.82rem;color:var(--suave);margin-top:10px}
+  .aviso{background:#FAEEDA;border-left:3px solid var(--gold);padding:10px 12px;
+    border-radius:0 8px 8px 0;font-size:.84rem;margin-top:12px}
+  footer{border-top:1px solid var(--borde);padding:20px;text-align:center;
+    font-size:.8rem;color:var(--suave)}
+  footer a{color:var(--navy)}
+  code{background:#f4f2ec;padding:1px 5px;border-radius:4px;font-size:.88em}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="envoltura">
+    <h1>Sudoku 16×16 con BFS y DFS</h1>
+    <p>Tarea 8 · Sistemas Inteligentes · FES Acatlán, UNAM · Alejandro Villalobos</p>
+    <div class="linea"></div>
+  </div>
+</header>
+
+<main>
+
+  <section class="tarjeta">
+    <h2>Ejecución paso a paso</h2>
+    <div class="controles">
+      <div class="campo">
+        <label for="sel-instancia">Instancia</label>
+        <select id="sel-instancia"></select>
+      </div>
+      <div class="campo">
+        <label for="sel-algoritmo">Algoritmo</label>
+        <select id="sel-algoritmo">
+          <option value="dfs-mrv-prop">DFS + MRV + propagación</option>
+          <option value="dfs-mrv">DFS + MRV</option>
+          <option value="dfs">DFS sin heurística</option>
+          <option value="bfs">BFS</option>
+          <option value="bfs-mrv">BFS + MRV</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="sel-velocidad">Velocidad</label>
+        <select id="sel-velocidad">
+          <option value="1">Paso lento</option>
+          <option value="12" selected>Normal</option>
+          <option value="120">Rápido</option>
+          <option value="3000">Al máximo</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="num-huecos">Celdas vacías</label>
+        <input type="number" id="num-huecos" min="20" max="200" step="5" value="120" style="width:92px">
+      </div>
+    </div>
+
+    <div class="fila-botones">
+      <button id="btn-correr" class="primario">▶ Ejecutar</button>
+      <button id="btn-pausa" disabled>⏸ Pausar</button>
+      <button id="btn-paso">⏭ Un paso</button>
+      <button id="btn-reiniciar">↺ Reiniciar</button>
+      <button id="btn-nuevo">✦ Generar instancia nueva</button>
+    </div>
+
+    <div class="disposicion" style="margin-top:18px">
+      <div>
+        <div class="rejilla" id="rejilla" role="img" aria-label="Tablero de Sudoku 16 por 16"></div>
+        <div class="leyenda">
+          <span><i style="background:#f4f2ec"></i>Pista inicial</span>
+          <span><i style="background:#fff"></i>Puesta por el algoritmo</span>
+          <span><i style="background:var(--activa)"></i>Celda en turno</span>
+          <span><i style="background:#EAF3DE"></i>Forzada por propagación</span>
+          <span><i style="background:#FCEBEB"></i>Deshecha (backtracking)</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="estado neutro" id="estado">Elige una instancia y dale a Ejecutar.</div>
+        <div class="metrica"><span>Nodos generados</span><span id="m-generados">0</span></div>
+        <div class="metrica"><span>Nodos expandidos</span><span id="m-expandidos">0</span></div>
+        <div class="metrica"><span>Pico de frontera</span><span id="m-frontera">0</span></div>
+        <div class="metrica"><span>Memoria mínima</span><span id="m-memoria">0 B</span></div>
+        <div class="metrica"><span>Profundidad</span><span id="m-profundidad">0</span></div>
+        <div class="metrica"><span>Celdas por llenar</span><span id="m-vacias">—</span></div>
+        <div class="metrica"><span>Tiempo</span><span id="m-tiempo">0.00 s</span></div>
+      </div>
+    </div>
+
+    <div class="aviso" id="aviso-unidades">
+      <strong>Sobre el pico de frontera.</strong> No mide lo mismo en los dos
+      algoritmos. En BFS cuenta tableros completos guardados a la vez en la cola;
+      en DFS cuenta celdas apiladas en la rama viva. Por eso la fila de memoria
+      es la comparación justa.
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Resultados medidos con la implementación en Python</h2>
+    <p class="nota" id="nota-entorno"></p>
+    <div class="envoltura-tabla">
+      <table id="tabla-resultados">
+        <thead><tr>
+          <th>Instancia</th><th>Vacías</th><th>Algoritmo</th><th>Estado</th>
+          <th>Generados</th><th>Pico frontera</th><th>Memoria mín.</th><th>Tiempo</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota">
+      Las corridas con estado «cortado» alcanzaron el tope de nodos, de frontera o
+      de tiempo sin terminar. Son resultado, no falla: muestran dónde deja de ser
+      viable cada estrategia.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  Código y documentación:
+  <a href="https://github.com/alexvg01/sudoku16-bfs-dfs">github.com/alexvg01/sudoku16-bfs-dfs</a>
+  <br>Licenciatura en Matemáticas Aplicadas y Computación · FES Acatlán, UNAM
+</footer>
+
+<script src="datos.js"></script>
+<script src="solucionador.js"></script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const rejilla = $("rejilla");
+  const celdasDOM = [];
+
+  // Bytes por estado, para la columna de memoria. Son los mismos criterios
+  // que usa la versión de Python: BFS guarda tableros completos, DFS solo
+  // apila la celda de cada nivel.
+  const BYTES_BFS = 2104, BYTES_DFS = 8;
+
+  let pistas = null, generador = null, animando = false, inicio = 0,
+      transcurrido = 0, ultimasMetricas = null, esBFS = false, celdasActuales = null;
+
+  // ---- construir la rejilla ----
+  for (let r = 0; r < 16; r++) {
+    for (let c = 0; c < 16; c++) {
+      const d = document.createElement("div");
+      d.className = "celda" + (c % 4 === 3 && c < 15 ? " bd-der" : "")
+                            + (r % 4 === 3 && r < 15 ? " bd-abajo" : "");
+      rejilla.appendChild(d);
+      celdasDOM.push(d);
+    }
+  }
+
+  const formatearBytes = (b) => {
+    if (b >= 1 << 30) return (b / (1 << 30)).toFixed(1) + " GB";
+    if (b >= 1 << 20) return (b / (1 << 20)).toFixed(1) + " MB";
+    if (b >= 1 << 10) return (b / (1 << 10)).toFixed(1) + " KB";
+    return b.toLocaleString("es-MX") + " B";
+  };
+
+  function pintarTablero(celdas, resaltar) {
+    for (let i = 0; i < 256; i++) {
+      const d = celdasDOM[i], v = celdas[i];
+      d.textContent = v ? ALFABETO[v - 1] : "";
+      d.classList.toggle("pista", Boolean(pistas[i]));
+      d.classList.remove("activa", "forzada", "quitada");
+    }
+    if (resaltar) {
+      const d = celdasDOM[resaltar.r * 16 + resaltar.c];
+      d.classList.add(resaltar.clase);
+    }
+  }
+
+  function actualizarMetricas(m, vacias) {
+    $("m-generados").textContent = m.generados.toLocaleString("es-MX");
+    $("m-expandidos").textContent = m.expandidos.toLocaleString("es-MX");
+    $("m-frontera").textContent = (m.picoFrontera || 0).toLocaleString("es-MX");
+    $("m-memoria").textContent =
+      formatearBytes((m.picoFrontera || 0) * (esBFS ? BYTES_BFS : BYTES_DFS));
+    $("m-profundidad").textContent = m.profundidadMax;
+    if (vacias !== undefined) $("m-vacias").textContent = vacias;
+    $("m-tiempo").textContent = (transcurrido / 1000).toFixed(2) + " s";
+  }
+
+  const ponerEstado = (texto, clase) => {
+    const e = $("estado");
+    e.className = "estado " + (clase || "neutro");
+    e.innerHTML = texto;
+  };
+
+  // ---- instancias ----
+  const sel = $("sel-instancia");
+  INSTANCIAS.forEach((ins, i) => {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = `${ins.etiqueta} — ${ins.vacias} vacías`;
+    sel.appendChild(o);
+  });
+  const opcionPropia = document.createElement("option");
+  opcionPropia.value = "propia";
+  opcionPropia.textContent = "(instancia generada aquí)";
+  opcionPropia.hidden = true;
+  sel.appendChild(opcionPropia);
+
+  function cargarInstancia() {
+    detener();
+    let celdas;
+    if (sel.value === "propia" && window._propia) {
+      celdas = window._propia;
+    } else {
+      const ins = INSTANCIAS[Number(sel.value) || 0];
+      celdas = desdeTexto(ins.celdas);
+    }
+    pistas = Int8Array.from(celdas);
+    celdasActuales = Int8Array.from(celdas);
+    generador = null;
+    transcurrido = 0;
+    ultimasMetricas = null;
+    pintarTablero(celdasActuales);
+    const n = celdasActuales.filter(v => !v).length;
+    actualizarMetricas({generados:0,expandidos:0,picoFrontera:0,profundidadMax:0}, n);
+    ponerEstado(`Lista: ${n} celdas vacías de 256.`, "neutro");
+  }
+
+  // ---- motor de animación ----
+  function arrancarGenerador() {
+    const algo = $("sel-algoritmo").value;
+    esBFS = algo.startsWith("bfs");
+    const celdas = Int8Array.from(pistas);
+    if (esBFS) {
+      generador = bfsPasos(celdas, {
+        seleccion: algo === "bfs-mrv" ? "mrv" : "primera",
+        maxNodos: 400000, maxFrontera: 80000,
+      });
+    } else {
+      generador = dfsPasos(celdas, {
+        seleccion: algo === "dfs" ? "primera" : "mrv",
+        propagacion: algo === "dfs-mrv-prop",
+        maxNodos: 3000000,
+      });
+    }
+    celdasActuales = Int8Array.from(pistas);
+    transcurrido = 0;
+  }
+
+  function aplicar(paso) {
+    ultimasMetricas = paso.m || ultimasMetricas;
+    if (paso.tipo === "poner") {
+      celdasActuales[paso.r * 16 + paso.c] = paso.v;
+      pintarTablero(celdasActuales,
+        {r: paso.r, c: paso.c, clase: paso.forzada ? "forzada" : "activa"});
+    } else if (paso.tipo === "quitar") {
+      celdasActuales[paso.r * 16 + paso.c] = 0;
+      pintarTablero(celdasActuales, {r: paso.r, c: paso.c, clase: "quitada"});
+    } else if (paso.tipo === "estado") {
+      celdasActuales = Int8Array.from(paso.celdas);
+      pintarTablero(celdasActuales);
+      if (paso.m) paso.m.picoFrontera = Math.max(paso.m.picoFrontera || 0, paso.frontera);
+    } else if (paso.tipo === "fin") {
+      if (paso.celdas) { celdasActuales = Int8Array.from(paso.celdas); pintarTablero(celdasActuales); }
+      terminar(paso);
+      return true;
+    }
+    if (ultimasMetricas) {
+      actualizarMetricas(ultimasMetricas, celdasActuales.filter(v => !v).length);
+    }
+    return false;
+  }
+
+  function terminar(paso) {
+    animando = false;
+    $("btn-correr").disabled = false;
+    $("btn-pausa").disabled = true;
+    const m = paso.m || ultimasMetricas || {generados:0};
+    if (paso.resuelto) {
+      ponerEstado(
+        `<strong>Resuelto.</strong> ${m.generados.toLocaleString("es-MX")} nodos generados `
+        + `en ${(transcurrido/1000).toFixed(2)} s.`, "exito");
+      verificarContraPython(m);
+    } else if (paso.cortado) {
+      ponerEstado(
+        `<strong>Cortado</strong> ${paso.motivo ? "por " + paso.motivo : "por el tope de nodos"}. `
+        + `Alcanzó ${m.generados.toLocaleString("es-MX")} nodos sin terminar. `
+        + `Esto es un resultado: marca el límite de la estrategia.`, "corte");
+    } else {
+      ponerEstado("La instancia no tiene solución.", "corte");
+    }
+  }
+
+  // Comprueba que esta implementación coincide con la de Python. Si no
+  // coinciden, lo dice: es preferible a aparentar un acuerdo que no existe.
+  function verificarContraPython(m) {
+    if (!RESULTADOS || !RESULTADOS.filas || sel.value === "propia") return;
+    const ins = INSTANCIAS[Number(sel.value) || 0];
+    const algo = $("sel-algoritmo").value;
+    const nombres = {
+      "bfs": "BFS", "bfs-mrv": "BFS + MRV", "dfs": "DFS",
+      "dfs-mrv": "DFS + MRV", "dfs-mrv-prop": "DFS + MRV + propag.",
+    };
+    const fila = RESULTADOS.filas.find(
+      f => f.instancia === ins.nombre && f.algoritmo === nombres[algo]);
+    if (!fila || fila.estado !== "resuelto") return;
+    const e = $("estado");
+    if (fila.nodos_generados === m.generados) {
+      e.innerHTML += `<br><span style="font-size:.9em;opacity:.8">`
+        + `Coincide con la corrida en Python: ${fila.nodos_generados.toLocaleString("es-MX")} nodos.</span>`;
+    } else {
+      e.innerHTML += `<br><span style="font-size:.9em;opacity:.8">`
+        + `Python registró ${fila.nodos_generados.toLocaleString("es-MX")} nodos aquí.</span>`;
+    }
+  }
+
+  function ciclo() {
+    if (!animando) return;
+    const porCuadro = Number($("sel-velocidad").value);
+    const t0 = performance.now();
+    for (let i = 0; i < porCuadro; i++) {
+      const r = generador.next();
+      if (r.done) { animando = false; $("btn-correr").disabled = false; $("btn-pausa").disabled = true; return; }
+      transcurrido = performance.now() - inicio;
+      if (aplicar(r.value)) return;
+      if (performance.now() - t0 > 60) break;    // no bloquear la interfaz
+    }
+    requestAnimationFrame(ciclo);
+  }
+
+  function detener() {
+    animando = false;
+    $("btn-correr").disabled = false;
+    $("btn-pausa").disabled = true;
+  }
+
+  // ---- botones ----
+  $("btn-correr").onclick = () => {
+    if (!generador) { arrancarGenerador(); inicio = performance.now(); }
+    else { inicio = performance.now() - transcurrido; }
+    animando = true;
+    $("btn-correr").disabled = true;
+    $("btn-pausa").disabled = false;
+    ponerEstado("Ejecutando…", "neutro");
+    requestAnimationFrame(ciclo);
+  };
+  $("btn-pausa").onclick = () => { detener(); ponerEstado("En pausa.", "neutro"); };
+  $("btn-paso").onclick = () => {
+    detener();
+    if (!generador) { arrancarGenerador(); inicio = performance.now(); }
+    const r = generador.next();
+    if (!r.done) { transcurrido = performance.now() - inicio; aplicar(r.value); }
+  };
+  $("btn-reiniciar").onclick = cargarInstancia;
+  $("btn-nuevo").onclick = () => {
+    detener();
+    const huecos = Math.max(20, Math.min(200, Number($("num-huecos").value) || 120));
+    ponerEstado("Generando…", "neutro");
+    setTimeout(() => {
+      try {
+        const { puzzle } = generarPuzzle(huecos);
+        window._propia = puzzle;
+        opcionPropia.hidden = false;
+        sel.value = "propia";
+        cargarInstancia();
+        ponerEstado(`Instancia nueva con ${huecos} celdas vacías. `
+          + `No se verificó unicidad, así que puede tener varias soluciones.`, "neutro");
+      } catch (e) {
+        ponerEstado("No se pudo generar: " + e.message, "corte");
+      }
+    }, 20);
+  };
+  sel.onchange = cargarInstancia;
+  $("sel-algoritmo").onchange = () => { detener(); generador = null; cargarInstancia(); };
+
+  // ---- tabla de resultados ----
+  (function tabla() {
+    const cuerpo = document.querySelector("#tabla-resultados tbody");
+    if (!RESULTADOS || !RESULTADOS.filas || !RESULTADOS.filas.length) {
+      cuerpo.innerHTML = '<tr><td colspan="8">Corre <code>scripts/experimento.py</code> '
+        + 'y luego <code>scripts/exportar_web.py</code> para llenar esta tabla.</td></tr>';
+      return;
+    }
+    $("nota-entorno").textContent = (RESULTADOS.entorno || "") + " · " + (RESULTADOS.topes || "");
+    for (const f of RESULTADOS.filas) {
+      const tr = document.createElement("tr");
+      const mem = f.memoria_minima_bytes || 0;
+      tr.innerHTML =
+        `<td>${f.instancia}</td><td class="num">${f.celdas_vacias}</td>`
+        + `<td>${f.algoritmo}</td>`
+        + `<td style="color:${f.estado === "resuelto" ? "var(--ok)" : "var(--error)"}">${f.estado}</td>`
+        + `<td class="num">${f.nodos_generados.toLocaleString("es-MX")}</td>`
+        + `<td class="num">${f.pico_frontera.toLocaleString("es-MX")}</td>`
+        + `<td class="num">${formatearBytes(mem)}</td>`
+        + `<td class="num">${f.segundos.toFixed(2)} s</td>`;
+      cuerpo.appendChild(tr);
+    }
+  })();
+
+  cargarInstancia();
+})();
+</script>
+</body>
+</html>

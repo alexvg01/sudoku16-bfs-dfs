@@ -1,0 +1,73 @@
+Python 3.13.18 · Linux x86_64 · 2026-12-04 01:09
+topes por corrida: 400,000 nodos · frontera 250,000 · 45 s
+
+00-demo-arbol — 110 celdas vacías de 256 · 2.47 candidatos promedio
+-------------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    resuelto               gen=     2,795  exp=     2,794  pico=      222  mem≥  452.7 KB     0.18s
+BFS + MRV              resuelto               gen=       111  exp=       110  pico=        1  mem≥    2.0 KB     0.01s
+DFS                    resuelto               gen=     2,299  exp=     2,299  pico=      110  mem≥     880 B     0.00s
+DFS + MRV              resuelto               gen=       111  exp=       111  pico=      110  mem≥     880 B     0.00s
+DFS + MRV + propag.    resuelto               gen=       111  exp=         1  pico=      110  mem≥     880 B     0.00s
+
+01-muy-facil — 60 celdas vacías de 256 · 1.58 candidatos promedio
+-----------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    resuelto               gen=        77  exp=        76  pico=        4  mem≥    8.2 KB     0.00s
+BFS + MRV              resuelto               gen=        61  exp=        60  pico=        1  mem≥    2.0 KB     0.00s
+DFS                    resuelto               gen=        67  exp=        67  pico=       60  mem≥     480 B     0.00s
+DFS + MRV              resuelto               gen=        61  exp=        61  pico=       60  mem≥     480 B     0.00s
+DFS + MRV + propag.    resuelto               gen=        61  exp=         1  pico=       60  mem≥     480 B     0.00s
+
+02-facil — 90 celdas vacías de 256 · 2.33 candidatos promedio
+-------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    resuelto               gen=     3,797  exp=     3,796  pico=      756  mem≥    1.5 MB     0.23s
+BFS + MRV              resuelto               gen=        91  exp=        90  pico=        1  mem≥    2.0 KB     0.01s
+DFS                    resuelto               gen=     2,090  exp=     2,090  pico=       90  mem≥     720 B     0.00s
+DFS + MRV              resuelto               gen=        91  exp=        91  pico=       90  mem≥     720 B     0.00s
+DFS + MRV + propag.    resuelto               gen=        91  exp=         1  pico=       90  mem≥     720 B     0.00s
+
+03-medio — 120 celdas vacías de 256 · 3.10 candidatos promedio
+--------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    cortado (más de 400,000 nodos) gen=   400,002  exp=   248,691  pico=  151,311  mem≥  301.3 MB    15.92s
+BFS + MRV              resuelto               gen=       130  exp=       129  pico=        2  mem≥    4.1 KB     0.01s
+DFS                    resuelto               gen=    11,105  exp=    11,105  pico=      120  mem≥     960 B     0.03s
+DFS + MRV              resuelto               gen=       130  exp=       130  pico=      120  mem≥     960 B     0.00s
+DFS + MRV + propag.    resuelto               gen=       128  exp=         3  pico=      120  mem≥     960 B     0.00s
+
+04-dificil — 140 celdas vacías de 256 · 4.01 candidatos promedio
+----------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    cortado (más de 400,000 nodos) gen=   400,001  exp=   216,966  pico=  183,035  mem≥  364.5 MB    13.02s
+BFS + MRV              resuelto               gen=     2,145  exp=     2,144  pico=       65  mem≥  132.5 KB     0.21s
+DFS                    cortado (más de 400,000 nodos) gen=   400,001  exp=   400,000  pico=       64  mem≥     512 B     0.99s
+DFS + MRV              resuelto               gen=     1,360  exp=     1,360  pico=      140  mem≥    1.1 KB     0.01s
+DFS + MRV + propag.    resuelto               gen=     1,194  exp=       154  pico=      140  mem≥    1.1 KB     0.02s
+
+05-muy-dificil — 147 celdas vacías de 256 · 4.44 candidatos promedio
+--------------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    cortado (más de 400,000 nodos) gen=   400,001  exp=   276,497  pico=  123,504  mem≥  245.9 MB    13.89s
+BFS + MRV              resuelto               gen=    77,634  exp=    77,633  pico=    2,850  mem≥    5.7 MB     4.84s
+DFS                    cortado (más de 400,000 nodos) gen=   400,001  exp=   400,000  pico=       56  mem≥     448 B     0.89s
+DFS + MRV              resuelto               gen=    27,656  exp=    27,656  pico=      147  mem≥    1.1 KB     0.26s
+DFS + MRV + propag.    resuelto               gen=    25,017  exp=     4,595  pico=      147  mem≥    1.1 KB     0.50s
+
+06-extremo — 175 celdas vacías de 256 · 6.64 candidatos promedio
+----------------------------------------------------------------
+algoritmo              estado                      generados      expandidos   pico frontera    memoria mín.    tiempo
+----------------------------------------------------------------------------------------------------------------------
+BFS                    cortado (frontera mayor a 250,000) gen=   327,413  exp=    77,412  pico=  250,001  mem≥  497.8 MB     3.81s
+BFS + MRV              cortado (más de 400,000 nodos) gen=   400,002  exp=   235,469  pico=  164,533  mem≥  327.6 MB    18.45s
+DFS                    cortado (más de 400,000 nodos) gen=   400,001  exp=   400,000  pico=      130  mem≥    1.0 KB     1.01s
+DFS + MRV              cortado (más de 400,000 nodos) gen=   400,001  exp=   400,000  pico=       93  mem≥     744 B     6.95s
+DFS + MRV + propag.    cortado (más de 400,000 nodos) gen=   400,002  exp=   109,888  pico=       92  mem≥     736 B    11.19s
+

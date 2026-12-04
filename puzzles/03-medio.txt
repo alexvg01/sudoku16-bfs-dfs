@@ -1,0 +1,23 @@
+# 03-medio
+# celdas vacías: 120 de 256
+# candidatos promedio por celda vacía: 3.10
+# soluciones: 1
+# unicidad exigida al generar: sí
+# semilla: 103
+# '.' = vacía; valores 1-9 y A-G (10 a 16)
+..5..D6C.F98....
+B..8.2E9G5.D..3F
+F2...3.A.....5G.
+.E16...G7A4382.D
+6..E..B.5.8G..1.
+...56.G..9....F.
+.9B.A...4.F2....
+.A..59F..7D1EG..
+..4B.1236..EGA..
+2.E.9G.5F.3A.D8.
+1.G...C68...3FE.
+3D9..A7E1C.456B2
+E.29.5D.34..6.A.
+.G.1.CAF..B.4..5
+5..3.8.4CE..1..G
+.8A43.1.DG2...9B
