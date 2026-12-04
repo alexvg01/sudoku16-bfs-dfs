@@ -7,68 +7,96 @@
 <meta name="description" content="Visualizador de los algoritmos de búsqueda BFS y DFS resolviendo Sudokus de 16×16. Tarea 8, Sistemas Inteligentes, FES Acatlán, UNAM.">
 <style>
   :root{
-    --navy:#1B3A6B; --gold:#9C7A3C; --tinta:#1a1a18; --suave:#5F5E5A;
-    --borde:#d8d5cc; --fondo:#faf9f6; --tarjeta:#fff;
-    --pista:#1a1a18; --puesta:#185FA5; --activa:#FAC775; --error:#E24B4A;
+    /* Paleta emparentada con el chatbot Xolo: morados profundos y lavanda,
+       con un acento cálido de cempasúchil. El tablero se mantiene sobre
+       fondo claro a propósito: un Sudoku se resuelve barriendo filas y
+       columnas con la vista, y sobre fondo oscuro eso cuesta más. */
+    --morado:#2A1440; --morado-hondo:#1C0D29; --morado-medio:#4A2C63;
+    --lavanda:#D9B4F5; --lavanda-claro:#F5ECFA; --cempasuchil:#E8913A;
+    --tinta:#1f1b24; --suave:#645a70;
+    --borde:#ded6e6; --fondo:#faf7fc; --tarjeta:#fff;
+    --pista:#1f1b24; --puesta:#5B3A82; --activa:#F7C98B; --error:#C0392B;
+    --forzada:#DDEFC9; --quitada:#FBD5D8;
     --ok:#3B6D11;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--fondo);color:var(--tinta);
        font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  header{background:var(--navy);color:#fff;padding:22px 20px 18px}
+  header{background:var(--morado-hondo);color:#fff;padding:22px 20px 18px}
   header .envoltura{max-width:1060px;margin:0 auto}
   header h1{margin:0;font-size:1.45rem;font-weight:600;letter-spacing:-.01em}
   header p{margin:6px 0 0;opacity:.85;font-size:.9rem}
-  header .linea{height:3px;background:var(--gold);margin-top:14px;border-radius:2px}
+  header .linea{height:3px;background:var(--cempasuchil);margin-top:14px;border-radius:2px}
   main{max-width:1060px;margin:0 auto;padding:22px 20px 60px}
   .tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;
            padding:18px;margin-bottom:20px}
-  h2{font-size:1.05rem;margin:0 0 12px;color:var(--navy);font-weight:600}
+  h2{font-size:1.05rem;margin:0 0 12px;color:var(--morado);font-weight:600}
   .controles{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
   .campo{display:flex;flex-direction:column;gap:4px}
-  .campo label{font-size:.76rem;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+  .campo > label,.campo .etiqueta{font-size:.76rem;color:var(--suave);
+    text-transform:uppercase;letter-spacing:.04em}
+  /* Notación: botones de opción en vez de menú desplegable, para que las
+     dos alternativas estén a la vista y se cambie con un solo clic. */
+  .radios{display:flex;gap:6px;align-items:center}
+  .radios label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    font-size:.86rem;color:var(--tinta);padding:6px 11px 6px 9px;
+    border:1px solid var(--borde);border-radius:999px;background:#fff;
+    transition:border-color .15s,background .15s;white-space:nowrap}
+  .radios label:hover{border-color:var(--morado-medio)}
+  .radios input{appearance:none;-webkit-appearance:none;margin:0;
+    width:14px;height:14px;border:1.5px solid #b9acc7;border-radius:50%;
+    background:#fff;flex:none;transition:border-color .15s,box-shadow .15s}
+  .radios input:checked{border-color:var(--morado-medio);
+    box-shadow:inset 0 0 0 3.5px var(--morado-medio)}
+  .radios input:focus-visible{outline:2px solid var(--morado-medio);outline-offset:2px}
+  .radios label:has(input:checked){border-color:var(--morado-medio);
+    background:var(--lavanda-claro);font-weight:500}
   select,button,input[type=number]{font:inherit;font-size:.9rem;padding:7px 11px;
     border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--tinta)}
-  select:focus,button:focus{outline:2px solid var(--navy);outline-offset:1px}
+  select:focus,button:focus,input:focus{outline:2px solid var(--morado-medio);outline-offset:1px}
   button{cursor:pointer;transition:background .15s,border-color .15s}
-  button:hover:not(:disabled){border-color:var(--navy)}
+  button:hover:not(:disabled){border-color:var(--morado-medio)}
   button:disabled{opacity:.45;cursor:not-allowed}
-  button.primario{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500}
-  button.primario:hover:not(:disabled){background:#152e55}
+  button.primario{background:var(--morado);color:#fff;border-color:var(--morado);font-weight:500}
+  button.primario:hover:not(:disabled){background:var(--morado-hondo)}
   .fila-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
-  /* El número de celdas solo alimenta al botón de generar, así que va
-     pegado a él y no entre los controles de la corrida, donde parecía
-     configurar lo que se está ejecutando. */
-  .grupo-generar{display:inline-flex;align-items:center;gap:7px;
-    padding:4px 10px 4px 4px;border:1px dashed var(--borde);border-radius:10px;
-    font-size:.84rem;color:var(--suave)}
-  .grupo-generar input{width:68px;padding:5px 7px;font-size:.84rem}
+  /* Generar una instancia es otra cosa que ejecutar la búsqueda, así que
+     va en su propia franja, separada por una línea y con su propio
+     encabezado. El número de celdas solo alimenta a este botón. */
+  .franja-generar{margin-top:16px;padding-top:14px;border-top:1px solid var(--borde)}
+  .grupo-generar{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:11px 14px;border:1px solid var(--lavanda);border-radius:12px;
+    background:var(--lavanda-claro);font-size:.86rem;color:var(--morado)}
+  .grupo-generar input{width:72px;padding:6px 8px;font-size:.86rem}
+  .rotulo-generar{display:block;font-size:.72rem;color:var(--suave);
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
   .disposicion{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
   @media(max-width:880px){.disposicion{grid-template-columns:1fr}}
 
   .rejilla{display:grid;grid-template-columns:repeat(16,1fr);gap:0;
-    border:2px solid var(--navy);border-radius:4px;overflow:hidden;
-    width:100%;aspect-ratio:1;background:var(--navy)}
+    border:2px solid var(--morado);border-radius:4px;overflow:hidden;
+    width:100%;aspect-ratio:1;background:var(--morado)}
   .celda{display:flex;align-items:center;justify-content:center;background:#fff;
     font-size:clamp(7px,1.55vw,14px);font-variant-numeric:tabular-nums;
-    border-right:1px solid #e9e7e0;border-bottom:1px solid #e9e7e0;
+    border-right:1px solid #ece6f2;border-bottom:1px solid #ece6f2;
     color:var(--puesta);transition:background .12s}
-  .celda.pista{color:var(--pista);font-weight:600;background:#f4f2ec}
-  .celda.bd-der{border-right:2px solid var(--navy)}
-  .celda.bd-abajo{border-bottom:2px solid var(--navy)}
-  /* Los números de dos dígitos necesitan menos cuerpo para no desbordar. */
-  .rejilla.numeros .celda{font-size:clamp(6px,1.15vw,11px);letter-spacing:-.02em}
+  .celda.pista{color:var(--pista);font-weight:600;background:var(--lavanda-claro)}
+  .celda.bd-der{border-right:2px solid var(--morado)}
+  .celda.bd-abajo{border-bottom:2px solid var(--morado)}
+  /* Los números de dos dígitos piden algo menos de cuerpo que una letra
+     sola, pero no tanto como para costar trabajo leerlos de lejos. */
+  .rejilla.numeros .celda{font-size:clamp(7px,1.42vw,13px);letter-spacing:-.035em}
   .celda.activa{background:var(--activa);color:#412402;font-weight:600}
-  .celda.forzada{background:#EAF3DE}
-  .celda.quitada{background:#FCEBEB}
+  .celda.forzada{background:var(--forzada)}
+  .celda.quitada{background:var(--quitada)}
 
   .panel{display:flex;flex-direction:column;gap:10px}
   .metrica{display:flex;justify-content:space-between;align-items:baseline;
-    padding:8px 11px;background:#f4f2ec;border-radius:8px;font-size:.86rem}
+    padding:8px 11px;background:var(--lavanda-claro);border-radius:8px;font-size:.86rem}
   .metrica span:first-child{color:var(--suave)}
   .metrica span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
   .estado{padding:10px 12px;border-radius:8px;font-size:.86rem;line-height:1.45}
-  .estado.neutro{background:#f4f2ec;color:var(--suave)}
+  .estado.neutro{background:var(--lavanda-claro);color:var(--suave)}
   .estado.exito{background:#EAF3DE;color:#27500A}
   .estado.corte{background:#FCEBEB;color:#791F1F}
   .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--suave);margin-top:12px}
@@ -76,18 +104,18 @@
     margin-right:5px;vertical-align:-1px;border:1px solid var(--borde)}
   table{width:100%;border-collapse:collapse;font-size:.82rem}
   th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--borde)}
-  th{background:var(--navy);color:#fff;font-weight:600;font-size:.76rem;
+  th{background:var(--morado);color:#fff;font-weight:600;font-size:.76rem;
      text-transform:uppercase;letter-spacing:.03em}
   td.num{text-align:right;font-variant-numeric:tabular-nums}
-  tbody tr:nth-child(even){background:#faf9f6}
+  tbody tr:nth-child(even){background:var(--fondo)}
   .envoltura-tabla{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .nota{font-size:.82rem;color:var(--suave);margin-top:10px}
-  .aviso{background:#FAEEDA;border-left:3px solid var(--gold);padding:10px 12px;
+  .aviso{background:#FBF0E2;border-left:3px solid var(--cempasuchil);padding:10px 12px;
     border-radius:0 8px 8px 0;font-size:.84rem;margin-top:12px}
   footer{border-top:1px solid var(--borde);padding:20px;text-align:center;
     font-size:.8rem;color:var(--suave)}
-  footer a{color:var(--navy)}
-  code{background:#f4f2ec;padding:1px 5px;border-radius:4px;font-size:.88em}
+  footer a{color:var(--morado-medio)}
+  code{background:var(--lavanda-claro);padding:1px 5px;border-radius:4px;font-size:.88em}
 </style>
 </head>
 <body>
@@ -129,11 +157,11 @@
         </select>
       </div>
       <div class="campo">
-        <label for="sel-notacion">Notación</label>
-        <select id="sel-notacion">
-          <option value="letras">1-9 y A-G</option>
-          <option value="numeros">1 a 16</option>
-        </select>
+        <span class="etiqueta">Notación</span>
+        <div class="radios" role="radiogroup" aria-label="Notación del tablero">
+          <label><input type="radio" name="notacion" value="letras" checked> 1-9 y A-G</label>
+          <label><input type="radio" name="notacion" value="numeros"> 1 a 16</label>
+        </div>
       </div>
     </div>
 
@@ -142,6 +170,10 @@
       <button id="btn-pausa" disabled>⏸ Pausar</button>
       <button id="btn-paso">⏭ Un paso</button>
       <button id="btn-reiniciar">↺ Reiniciar</button>
+    </div>
+
+    <div class="franja-generar">
+      <span class="rotulo-generar">O crea tu propia instancia</span>
       <span class="grupo-generar">
         <button id="btn-nuevo">✦ Generar instancia nueva</button>
         <label for="num-huecos">con</label>
@@ -154,11 +186,11 @@
       <div>
         <div class="rejilla" id="rejilla" role="img" aria-label="Tablero de Sudoku 16 por 16"></div>
         <div class="leyenda">
-          <span><i style="background:#f4f2ec"></i>Pista inicial</span>
+          <span><i style="background:var(--lavanda-claro)"></i>Pista inicial</span>
           <span><i style="background:#fff"></i>Puesta por el algoritmo</span>
           <span><i style="background:var(--activa)"></i>Celda en turno</span>
-          <span><i style="background:#EAF3DE"></i>Forzada por propagación</span>
-          <span><i style="background:#FCEBEB"></i>Deshecha (backtracking)</span>
+          <span><i style="background:var(--forzada)"></i>Forzada por propagación</span>
+          <span><i style="background:var(--quitada)"></i>Deshecha (backtracking)</span>
         </div>
       </div>
 
@@ -246,8 +278,9 @@
   // La notación es solo presentación: los valores siempre son enteros 1..16.
   // Se ofrecen las dos porque un 16×16 necesita dieciséis símbolos distintos
   // y hay más de una convención en uso.
-  const simbolo = (v) =>
-    $("sel-notacion").value === "numeros" ? String(v) : ALFABETO[v - 1];
+  const notacion = () =>
+    document.querySelector('input[name="notacion"]:checked').value;
+  const simbolo = (v) => (notacion() === "numeros" ? String(v) : ALFABETO[v - 1]);
 
   function pintarTablero(celdas, resaltar) {
     for (let i = 0; i < 256; i++) {
@@ -463,10 +496,13 @@
   sel.onchange = cargarInstancia;
   $("sel-algoritmo").onchange = () => { detener(); generador = null; cargarInstancia(); };
   // Cambiar de notación solo repinta: no reinicia la búsqueda en curso.
-  $("sel-notacion").onchange = () => {
-    rejilla.classList.toggle("numeros", $("sel-notacion").value === "numeros");
-    pintarTablero(celdasActuales);
-  };
+  // Cambiar de notación solo repinta: no reinicia la búsqueda en curso.
+  document.querySelectorAll('input[name="notacion"]').forEach(r => {
+    r.onchange = () => {
+      rejilla.classList.toggle("numeros", notacion() === "numeros");
+      pintarTablero(celdasActuales);
+    };
+  });
 
   // ---- tabla de resultados ----
   (function tabla() {
