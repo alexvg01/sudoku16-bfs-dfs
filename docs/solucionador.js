@@ -168,15 +168,26 @@ function* dfsPasos(celdasIniciales, opciones = {}) {
     if (m.generados > maxNodos) { cortado = true; return false; }
     m.expandidos++;
     if (prof > m.profundidadMax) m.profundidadMax = prof;
+    // La frontera de DFS es la rama viva, así que su pico es la mayor
+    // profundidad alcanzada. Se mantiene al día en cada nivel para que el
+    // panel no muestre 0 mientras corre.
+    m.picoFrontera = m.profundidadMax;
 
     let puestas = [];
+    let profActual = prof;
     if (propagacion) {
       const res = propagar(t);
       puestas = res.puestas;
+      // Cada celda forzada es un nivel más del árbol, igual que en la
+      // versión de Python: si no se contaran, la profundidad y el pico de
+      // frontera quedarían subestimados.
       for (const [r, c] of puestas) {
+        profActual++;
         m.generados++;
-        yield { tipo: "poner", r, c, v: t.celdas[r * N + c], prof, forzada: true, m };
+        yield { tipo: "poner", r, c, v: t.celdas[r * N + c], prof: profActual, forzada: true, m };
       }
+      if (profActual > m.profundidadMax) m.profundidadMax = profActual;
+      m.picoFrontera = m.profundidadMax;
       if (!res.consistente) {
         for (let i = puestas.length - 1; i >= 0; i--) {
           const [r, c] = puestas[i];
@@ -201,8 +212,8 @@ function* dfsPasos(celdasIniciales, opciones = {}) {
     for (const v of valores) {
       m.generados++;
       poner(t, r, c, v);
-      yield { tipo: "poner", r, c, v, prof: prof + 1, forzada: false, m };
-      const ok = yield* bajar(prof + 1);
+      yield { tipo: "poner", r, c, v, prof: profActual + 1, forzada: false, m };
+      const ok = yield* bajar(profActual + 1);
       if (ok) return true;
       if (cortado) return false;
       quitar(t, r, c);

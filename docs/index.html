@@ -326,6 +326,9 @@
       if (paso.m) paso.m.picoFrontera = Math.max(paso.m.picoFrontera || 0, paso.frontera);
     } else if (paso.tipo === "fin") {
       if (paso.celdas) { celdasActuales = Int8Array.from(paso.celdas); pintarTablero(celdasActuales); }
+      // Refrescar antes de salir: si no, el panel se queda con los valores
+      // del paso anterior y el pico de frontera aparece en cero.
+      if (paso.m) actualizarMetricas(paso.m, celdasActuales.filter(v => !v).length);
       terminar(paso);
       return true;
     }
