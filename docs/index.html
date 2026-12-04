@@ -35,7 +35,14 @@
   button:disabled{opacity:.45;cursor:not-allowed}
   button.primario{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:500}
   button.primario:hover:not(:disabled){background:#152e55}
-  .fila-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .fila-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  /* El número de celdas solo alimenta al botón de generar, así que va
+     pegado a él y no entre los controles de la corrida, donde parecía
+     configurar lo que se está ejecutando. */
+  .grupo-generar{display:inline-flex;align-items:center;gap:7px;
+    padding:4px 10px 4px 4px;border:1px dashed var(--borde);border-radius:10px;
+    font-size:.84rem;color:var(--suave)}
+  .grupo-generar input{width:68px;padding:5px 7px;font-size:.84rem}
   .disposicion{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
   @media(max-width:880px){.disposicion{grid-template-columns:1fr}}
 
@@ -122,10 +129,6 @@
         </select>
       </div>
       <div class="campo">
-        <label for="num-huecos">Celdas vacías</label>
-        <input type="number" id="num-huecos" min="20" max="200" step="5" value="120" style="width:92px">
-      </div>
-      <div class="campo">
         <label for="sel-notacion">Notación</label>
         <select id="sel-notacion">
           <option value="letras">1-9 y A-G</option>
@@ -139,7 +142,12 @@
       <button id="btn-pausa" disabled>⏸ Pausar</button>
       <button id="btn-paso">⏭ Un paso</button>
       <button id="btn-reiniciar">↺ Reiniciar</button>
-      <button id="btn-nuevo">✦ Generar instancia nueva</button>
+      <span class="grupo-generar">
+        <button id="btn-nuevo">✦ Generar instancia nueva</button>
+        <label for="num-huecos">con</label>
+        <input type="number" id="num-huecos" min="20" max="200" step="5" value="120">
+        <label for="num-huecos">celdas vacías</label>
+      </span>
     </div>
 
     <div class="disposicion" style="margin-top:18px">
