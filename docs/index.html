@@ -115,6 +115,14 @@
   footer{border-top:1px solid var(--borde);padding:20px;text-align:center;
     font-size:.8rem;color:var(--suave)}
   footer a{color:var(--morado-medio)}
+  /* Franja que liga este trabajo con el de la tarea siguiente. */
+  .hermano{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    background:linear-gradient(90deg,var(--lavanda-claro),#fff);
+    border:1px solid var(--lavanda);border-left:4px solid var(--morado-medio);
+    border-radius:10px;padding:12px 15px;margin-bottom:20px;font-size:.88rem}
+  .hermano strong{color:var(--morado)}
+  .hermano a{color:var(--morado-medio);font-weight:500}
+  .hermano .sep{flex:1}
   code{background:var(--lavanda-claro);padding:1px 5px;border-radius:4px;font-size:.88em}
 </style>
 </head>
@@ -129,6 +137,15 @@
 </header>
 
 <main>
+
+  <div class="hermano">
+    <span><strong>Trabajo hermano.</strong> El mismo problema atacado con
+    algoritmos genéticos: por qué el algoritmo simple no funciona y qué hay
+    que cambiarle.</span>
+    <span class="sep"></span>
+    <a href="https://alexvg01.github.io/sudoku16-genetico/">Ver el proyecto de algoritmos genéticos &rarr;</a>
+  </div>
+
 
   <section class="tarjeta">
     <h2>Ejecución paso a paso</h2>
@@ -238,6 +255,8 @@
 <footer>
   Código y documentación:
   <a href="https://github.com/alexvg01/sudoku16-bfs-dfs">github.com/alexvg01/sudoku16-bfs-dfs</a>
+  &middot; Trabajo hermano:
+  <a href="https://github.com/alexvg01/sudoku16-genetico">sudoku16-genetico</a>
   <br>Licenciatura en Matemáticas Aplicadas y Computación · FES Acatlán, UNAM
 </footer>
 

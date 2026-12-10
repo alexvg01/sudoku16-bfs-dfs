@@ -11,6 +11,9 @@ Profesor: Javier Rosas Hernández
 
 **Demostración en vivo:** https://alexvg01.github.io/sudoku16-bfs-dfs/
 
+**Trabajo hermano:** el mismo problema atacado con algoritmos genéticos en
+[sudoku16-genetico](https://github.com/alexvg01/sudoku16-genetico).
+
 ---
 
 ## Qué hay aquí
